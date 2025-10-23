@@ -10,13 +10,21 @@ const productsManager = new ProductsManager();
 
 
 productsManager.create({
-    title: 'Mouse Logitech',
+    title: 'Mouse Gamer',
     price: 15,
+    thumbnail: '/static/uploads/MouseGamer.webp'
     
   });
   productsManager.create({
-    title: 'Teclado ',
+    title: 'Teclado Gamer ',
     price: 30,
+    thumbnail: '/static/uploads/TecladoGamer.webp'
+    
+  });
+  productsManager.create({
+    title: 'Audifonos Gamer ',
+    price: 30,
+    thumbnail: '/static/uploads/AudifonosGamer.webp'
     
   });
   

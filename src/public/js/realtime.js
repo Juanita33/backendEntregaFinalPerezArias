@@ -5,9 +5,8 @@ const $formCreate = document.getElementById('form-create');
 const $formDelete = document.getElementById('form-delete');
 
 function render(products) {
-  if (!Array.isArray(products)) return;
-  if (products.length === 0) {
-    $listado.innerHTML = '<em>Sin productos aún.</em>';
+  if (!Array.isArray(products) || products.length === 0) {
+    listado.innerHTML = '<em>Sin productos aún.</em>';
     return;
   }
   const rows = products.map(p => `
@@ -15,13 +14,18 @@ function render(products) {
       <td>${p.id}</td>
       <td>${p.title}</td>
       <td>$${p.price}</td>
-      
+      <td>
+        ${p.thumbnail
+          ? `<img src="${p.thumbnail}" width="70" loading="lazy" referrerpolicy="no-referrer"
+                  onerror="this.onerror=null;this.src='https://placehold.co/70x40?text=No+img';">`
+          : `<span class="contrast">No img</span>`}
+      </td>
     </tr>
   `).join('');
 
-  $listado.innerHTML = `
+  listado.innerHTML = `
     <table role="grid">
-      <thead><tr><th>ID</th><th>Título</th><th>Precio</th></tr></thead>
+      <thead><tr><th>ID</th><th>Título</th><th>Precio</th><th>Imagen</th></tr></thead>
       <tbody>${rows}</tbody>
     </table>
   `;
