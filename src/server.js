@@ -1,52 +1,16 @@
 import http from 'http';
-import { Server as SocketIOServer } from 'socket.io';
 import { buildApp } from './app.js';
-import { registerSocketHandlers } from './sockets/index.js';
-import { ProductsManager } from './productsManager.js';
+import { connectMongo } from './db/mongo.js';
 
-const productsManager = new ProductsManager();
+// Conectar Mongo
+const MONGO_URI = process.env.MONGO_URI || 'mongodb://127.0.0.1:27017/backendEntregaFinalPerezArias';
+await connectMongo(MONGO_URI);
 
-// Semillas con imágenes
+// Construir app sin websockets
+const app = buildApp();
 
-
-productsManager.create({
-    title: 'Mouse Gamer',
-    price: 15,
-    thumbnail: '/static/uploads/MouseGamer.webp'
-    
-  });
-  productsManager.create({
-    title: 'Teclado Gamer ',
-    price: 30,
-    thumbnail: '/static/uploads/TecladoGamer.webp'
-    
-  });
-  productsManager.create({
-    title: 'Audifonos Gamer ',
-    price: 30,
-    thumbnail: '/static/uploads/AudifonosGamer.webp'
-    
-  });
-  
-  console.log('SEED ->', productsManager.getAll());
-  
-  
-  
-  
-
-const io = new SocketIOServer({
-  // opciones si necesitas cors, etc.
-});
-
-const app = buildApp(io);
-
-// Hacemos accesible el manager desde app
-app.locals.productsManager = productsManager;
-
+// Crear servidor HTTP
 const server = http.createServer(app);
-io.attach(server); // Vincula Socket.IO al mismo server HTTP
-
-registerSocketHandlers(io, productsManager);
 
 const PORT = process.env.PORT || 3000;
 server.listen(PORT, () => {

@@ -1,0 +1,31 @@
+<h1>{{product.title}}</h1>
+
+{{!-- Imagen del producto --}}
+{{#if product.thumbnail}}
+  <div style="margin-bottom:1rem;">
+    <img 
+      src="{{product.thumbnail}}" 
+      alt="{{product.title}}" 
+      style="width:300px; max-width:100%; border-radius:10px;"
+    />
+  </div>
+{{/if}}
+
+<p>{{product.description}}</p>
+
+<p><strong>Precio:</strong> ${{product.price}}</p>
+<p><strong>Categoría:</strong> {{product.category}}</p>
+<p><strong>Estado:</strong> 
+  {{#if product.status}}Disponible{{else}}Sin stock{{/if}}
+</p>
+<p><strong>Stock:</strong> {{product.stock}}</p>
+
+{{!-- Botón para agregar al carrito --}}
+{{#if cartId}}
+  <form method="post" action="/api/carts/{{cartId}}/products/{{product._id}}" style="margin-top:1rem;">
+    <input type="number" name="quantity" min="1" value="1" />
+    <button type="submit">Agregar al carrito</button>
+  </form>
+{{else}}
+  <p style="color:#888;">(No hay carrito activo)</p>
+{{/if}}

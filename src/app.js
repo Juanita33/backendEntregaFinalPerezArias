@@ -2,39 +2,40 @@ import express from 'express';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { engine } from 'express-handlebars';
-import productsRouter from './routes/products.router.js';
+import methodOverride from 'method-override';
+
+
+import productsApiRouter from './routes/api/products.router.js';
+import cartsApiRouter from './routes/api/carts.router.js';
+import viewsRouter from './routes/views.router.js';
+
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-export function buildApp(io) {
+export function buildApp() {
   const app = express();
 
-  
-  app.locals.io = io;
-
-  app.use(express.json());
-  app.use(express.urlencoded({ extended: true }));
-  app.use('/static', express.static(path.join(__dirname, 'public')));
-
-  // Handlebars
-  app.engine('handlebars', engine());
+  // Motor de plantillas Handlebars con helpers
+  app.engine('handlebars', engine({
+    helpers: {
+      eq: (a, b) => a === b,
+      multiply: (a, b) => Number(a) * Number(b)
+    }
+  }));
   app.set('view engine', 'handlebars');
   app.set('views', path.join(__dirname, 'views'));
 
-  // Vistas
-  app.get('/', (req, res) => {
-    
-    const products = req.app.locals.productsManager.getAll();
-    res.render('home', { products, title: 'Home' });
-  });
+  // Middlewares
+  app.use(express.json());
+  app.use(express.urlencoded({ extended: true }));
+  app.use(methodOverride('_method'));
+  app.use('/static', express.static(path.join(__dirname, 'public')));
 
-  app.get('/realtimeproducts', (req, res) => {
-    res.render('realTimeProducts', { title: 'Tiempo Real' });
-  });
-
-  // API productos
-  app.use('/api/products', productsRouter);
+  // Routers
+  app.use('/', viewsRouter);                // vistas: /products, /products/:pid, /carts/:cid, etc.
+  app.use('/api/products', productsApiRouter); // API productos (Mongo + paginate)
+  app.use('/api/carts', cartsApiRouter);       // API carts (Mongo + populate)
 
   return app;
 }
